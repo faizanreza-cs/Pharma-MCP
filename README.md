@@ -12,6 +12,7 @@
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 ![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Website](https://img.shields.io/badge/Website-Visit-0B7F7E)](https://faizanreza-cs.github.io/Pharma-MCP/)
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2)](https://www.linkedin.com/in/faizanreza)
 [![X](https://img.shields.io/badge/Follow-000000?logo=x&logoColor=white)](https://x.com/cs_faizan)
