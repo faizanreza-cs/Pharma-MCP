@@ -71,14 +71,17 @@ server config:
   "mcpServers": {
     "pharma": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/faizanreza-cs/pharma-mcp", "pharma-mcp"],
+      "args": ["pharma-mcp"],
       "env": { "OPENFDA_API_KEY": "optional-your-key" }
     }
   }
 }
 ```
 
-Or run it yourself:
+It is on [PyPI](https://pypi.org/project/pharma-mcp/) (`pip install pharma-mcp`) and in the
+[MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.faizanreza-cs/pharma-mcp`.
+
+Or run it from source:
 
 ```bash
 git clone https://github.com/faizanreza-cs/pharma-mcp && cd pharma-mcp
@@ -111,3 +114,5 @@ The test fixtures are hand-made samples in the documented response shapes, not r
 ## License
 
 MIT. Not affiliated with the FDA or NIH. Data come from public APIs and are provided as-is.
+
+<!-- mcp-name: io.github.faizanreza-cs/pharma-mcp -->
