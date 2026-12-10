@@ -21,24 +21,46 @@
 
 # ⚡ Overview
 
-Ask your assistant *"What are the most reported adverse events for semaglutide, and is
-pancreatitis disproportionately reported?"* or *"Find recruiting phase 3 trials for type 2
-diabetes sponsored by Novo Nordisk"*. It calls these tools, and every answer links back to the
-FDA or ClinicalTrials.gov source.
+Ask your assistant *"Is pancreatitis reported more for tirzepatide than for the other GLP-1s?"*,
+*"Is amoxicillin in shortage?"*, *"How much did Medicare Part D spend on Ozempic in 2024?"* or
+*"Find recruiting phase 3 trials for type 2 diabetes sponsored by Novo Nordisk"*. It calls
+these tools, and every answer links back to the FDA, NLM, CMS or ClinicalTrials.gov source.
+No API keys needed.
 
 ## Tools
 
 | Tool | Source | What it returns |
 |---|---|---|
+| `drug_overview` | all of the below | One call for a broad question: identity, label highlights, approvals, shortages, recalls, top FAERS reactions |
+| `normalize_drug` | RxNorm (NLM) | Brand or misspelled name to ingredient, RxCUI, brands and products |
 | `search_drug_labels` | openFDA drug labels | Boxed warning, indications, contraindications, warnings, adverse reactions (trimmed), DailyMed link |
 | `get_adverse_events` | openFDA FAERS | Most reported reactions with counts and share of reports, optionally serious-only |
-| `signal_check` | openFDA FAERS | **PRR and ROR with 95% CIs, Yates chi-squared and the Evans signal flag** for a drug–reaction pair |
+| `signal_check` | openFDA FAERS | **PRR and ROR with 95% CIs, Yates chi-squared, the Evans flag and the BCPNN information component (IC025)** for a drug–reaction pair |
+| `compare_signals` | openFDA FAERS | The same statistics for one reaction across up to 8 drugs, ranked |
+| `adverse_event_trend` | openFDA FAERS | Reports per year for a drug, or a drug and a reaction |
 | `drug_recalls` | openFDA enforcement | Recalls with Class I/II/III, reason, status, firm, dates |
+| `drug_shortages` | openFDA drug shortages | Current shortages: availability, reason, manufacturer, package NDC |
+| `drug_approvals` | Drugs@FDA | NDA/ANDA/BLA, sponsor, original approval date, products, recent supplements |
+| `ndc_lookup` | FDA NDC directory | By name or NDC code: labeler, form, strength, marketing category, packages |
+| `medicare_spending` | CMS Part D | Gross spending, claims, beneficiaries and unit-cost trend, 2020–2024 |
+| `search_literature` | PubMed (NCBI) | Articles for a PubMed query: title, journal, date, DOI, free full text |
 | `search_trials` | ClinicalTrials.gov v2 | Trials by condition, intervention or sponsor, filtered by status and phase |
 | `get_trial` | ClinicalTrials.gov v2 | Summary, eligibility criteria, primary outcomes, enrollment, sponsor |
 
-There's also a prompt, `drug_safety_brief`, that has the assistant combine all six into a
-one-page safety brief with sources and limitations.
+Three prompts chain the tools: `drug_safety_brief` (a one-page safety brief),
+`signal_review` (a possible signal against comparators, the trend, the label and the
+literature) and `market_access_brief` (approvals, Part D spending, shortages and late-stage
+trials).
+
+### FAERS counts every report of a drug
+
+Most FAERS reports name a brand (OZEMPIC, MOUNJARO), and openFDA doesn't map every report to
+the generic name. Searching one name in one field finds a fraction of the reports: 3,776 for
+"tirzepatide" against 181,458 once Mounjaro and Zepbound are included. So the FAERS tools look
+the drug up in RxNorm and search the ingredient and the brands of its single-ingredient
+products, in the reported name and openFDA's harmonized fields. Combination products are left
+out (metformin brings in Glucophage, not Janumet). Each answer lists the `searched_names`; pass
+`include_brands=false` to search the name as given.
 
 ### How `signal_check` works
 
@@ -57,6 +79,11 @@ When a reaction is reported only for this drug (a zero cell), PRR and ROR use th
 Haldane-Anscombe correction (+0.5 per cell), so it can still be flagged. Reactions are
 matched as exact MedDRA terms, the same terms `get_adverse_events` lists.
 
+It also reports the **BCPNN information component**, the Bayesian measure the WHO Uppsala
+Monitoring Centre uses: IC = log2[(a + 0.5) / (E + 0.5)] with E = (a+b)(a+c)/N, and the lower
+bound of its 95% credibility interval, IC025 (Norén et al., 2013). IC025 > 0 is a signal, and it
+is more conservative than PRR for drugs with few reports.
+
 > FAERS holds voluntary reports. A signal is a statistical association that deserves review,
 > not proof that the drug causes the event. The server's instructions tell the assistant to
 > present results that way and never as medical advice.
@@ -71,14 +98,17 @@ server config:
   "mcpServers": {
     "pharma": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/faizanreza-cs/pharma-mcp", "pharma-mcp"],
+      "args": ["pharma-mcp"],
       "env": { "OPENFDA_API_KEY": "optional-your-key" }
     }
   }
 }
 ```
 
-Or run it yourself:
+It is on [PyPI](https://pypi.org/project/pharma-mcp/) (`pip install pharma-mcp`) and in the
+[MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.faizanreza-cs/pharma-mcp`.
+
+Or run it from source:
 
 ```bash
 git clone https://github.com/faizanreza-cs/pharma-mcp && cd pharma-mcp
@@ -88,8 +118,9 @@ make http                   # streamable HTTP at http://127.0.0.1:8000/mcp
 make inspect                # MCP Inspector (needs Node)
 ```
 
-An openFDA API key is optional but raises the limits from 1,000 to 120,000 requests per day.
-Get one free at https://open.fda.gov/apis/authentication/.
+No keys are needed. Two are optional: `OPENFDA_API_KEY` raises openFDA's limit from 1,000 to
+120,000 requests a day (free at https://open.fda.gov/apis/authentication/), and `NCBI_API_KEY`
+raises PubMed's from 3 to 10 requests a second.
 
 ## Built for real use
 
@@ -100,8 +131,8 @@ Get one free at https://open.fda.gov/apis/authentication/.
 - **Validated inputs:** NCT id format, trial status and phase enums, empty search terms. Bad
   input returns a clear error message to the model, not an exception.
 - **Compact outputs:** long label sections are trimmed so they don't flood the context window.
-- **Tests:** 21, all offline. Signal math is checked against hand-computed values,
-  including zero-cell cases. Every tool is exercised end to end through a real MCP client
+- **Tests:** 33, all offline. Signal math (PRR, ROR, chi-squared, IC) is checked against
+  hand-computed values, including zero-cell cases. Every tool is exercised end to end through a real MCP client
   against mocked HTTP. Retries, `Retry-After` parsing, caching and query escaping are covered.
   CI runs on Python 3.11 to 3.13, plus a Docker build and handshake check.
 
@@ -111,3 +142,5 @@ The test fixtures are hand-made samples in the documented response shapes, not r
 ## License
 
 MIT. Not affiliated with the FDA or NIH. Data come from public APIs and are provided as-is.
+
+<!-- mcp-name: io.github.faizanreza-cs/pharma-mcp -->
