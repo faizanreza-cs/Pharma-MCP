@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.faizanreza-cs/pharma-mcp",
   "title": "Pharma MCP",
-  "description": "openFDA labels, FAERS adverse events with signal detection, recalls and ClinicalTrials.gov.",
+  "description": "FDA labels, FAERS signals, shortages, approvals, NDC, RxNorm, Part D spending, PubMed, trials.",
   "repository": {
     "url": "https://github.com/faizanreza-cs/pharma-mcp",
     "source": "github"
@@ -23,6 +23,12 @@
         {
           "name": "OPENFDA_API_KEY",
           "description": "Optional openFDA API key; raises the limit from 1,000 to 120,000 requests a day",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "NCBI_API_KEY",
+          "description": "Optional NCBI key; raises PubMed's limit from 3 to 10 requests a second",
           "isRequired": false,
           "isSecret": true
         }

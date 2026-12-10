@@ -1,7 +1,7 @@
 [project]
 name = "pharma-mcp"
 version = "0.1.0"
-description = "MCP server that gives AI assistants openFDA drug labels, adverse events (FAERS), recalls and ClinicalTrials.gov, plus disproportionality signal detection."
+description = "MCP server for public drug data: FDA labels, FAERS adverse events with signal detection, shortages, approvals, NDC, RxNorm, Medicare Part D spending, PubMed and ClinicalTrials.gov."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

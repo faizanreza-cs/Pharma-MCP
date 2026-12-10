@@ -53,3 +53,13 @@ def test_query_quoting_strips_escape_characters():
     assert _q('a\\" OR x  b') == '"a OR x b"'
     with pytest.raises(ValueError):
         _q(' \\" ')
+
+
+def test_information_component():
+    from pharma_mcp.signals import information_component
+
+    ic, ic025 = information_component(30, 970, 300, 98700)
+    assert ic == pytest.approx(3.005, abs=1e-3) and ic025 < ic and ic025 > 0
+    assert information_component(0, 0, 0, 0) is None
+    s = disproportionality(10, 990, 100, 9900)  # proportional reporting: no IC signal
+    assert not s.ic_signal and abs(s.ic) < 0.2
