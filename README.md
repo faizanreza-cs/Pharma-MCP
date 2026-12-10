@@ -13,6 +13,8 @@
 ![MCP](https://img.shields.io/badge/MCP-server-6f42c1)
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![Website](https://img.shields.io/badge/Website-Visit-0B7F7E)](https://faizanreza-cs.github.io/Pharma-MCP/)
+[![PyPI](https://img.shields.io/pypi/v/pharma-mcp)](https://pypi.org/project/pharma-mcp/)
+[![Pharma MCP on Glama](https://glama.ai/mcp/servers/faizanreza-cs/Pharma-MCP/badges/score.svg)](https://glama.ai/mcp/servers/faizanreza-cs/Pharma-MCP)
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2)](https://www.linkedin.com/in/faizanreza)
 [![X](https://img.shields.io/badge/Follow-000000?logo=x&logoColor=white)](https://x.com/cs_faizan)
@@ -107,6 +109,12 @@ server config:
 
 It is on [PyPI](https://pypi.org/project/pharma-mcp/) (`pip install pharma-mcp`) and in the
 [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.faizanreza-cs/pharma-mcp`.
+
+### Try it before installing
+
+Pharma MCP is listed on [Glama](https://glama.ai/mcp/servers/faizanreza-cs/Pharma-MCP), where you
+can browse its tools, check its quality score and test it online in the
+[MCP Inspector](https://glama.ai/mcp/inspector).
 
 Or run it from source:
 
